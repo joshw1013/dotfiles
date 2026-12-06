@@ -93,7 +93,10 @@
     "cmd-shift-9": "tui.move9",
     "cmd-shift-f3": "tui.move3",
     "cmd-shift-f4": "tui.move4",
-    "cmd-shift-f5": "tui.move5"
+    "cmd-shift-f5": "tui.move5",
+    "fn-cmd-shift-f3": "tui.move3",
+    "fn-cmd-shift-f4": "tui.move4",
+    "fn-cmd-shift-f5": "tui.move5"
   },
   "mod:tui": {
     "ctrl-a": "terminal"

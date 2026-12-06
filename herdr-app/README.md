@@ -24,5 +24,9 @@ ln -sf ~/dotfiles/herdr-app/keys/linux.json ~/.config/herdr-app/keys.json   # Li
 herdr-app do layout.switch --name tui
 ```
 
+Herdr doesn't see edits made through a symlink. After editing here, make it
+reload: `herdr-app do layout.switch --name tui` for the layout and theme, and
+re-run the `ln -sf` above for keys.
+
 Only the files here are linked; everything else in `~/.config/herdr-app` is
 written by Herdr and stays out of the repo.
