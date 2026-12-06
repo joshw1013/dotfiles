@@ -574,6 +574,7 @@ export class Sidebar {
         const ids = new Set(mine.map((r) => r.w.id));
         const status = worstStatus(ag.filter((a) => ids.has(a.space)).map((a) => a.status));
         const layout = m === null ? 'ready' : machines().find((x) => x.name === m)?.layout;
+        const empty = m !== null && mine.length === 0 && layout === 'ready';
         return h_flex()
             .id(`tui-machine-${m ?? 'local'}`)
             .h(z.line)
@@ -584,6 +585,11 @@ export class Sidebar {
             .text_color(t.dim)
             .hover((s) => s.bg(t.hover))
             .on_click((_e, cx) => {
+            // A reachable machine with no spaces: a click opens its first one.
+            if (empty) {
+                run('space.new', { machine: m });
+                return;
+            }
             toggle(this.foldedMachines, key, 'folded-machines');
             cx.notify();
         })
@@ -594,6 +600,7 @@ export class Sidebar {
             .when(layout === 'loading', (el) => el.child(div().text_color(t.working).child('◐')))
             .when(layout === 'unavailable', (el) => el.child(div().text_color(t.blocked).child('unreachable')))
             .child(div().flex_1().h(1).bg(t.border))
+            .when(empty, (el) => el.child(div().child('+ space')))
             .when(folded, (el) => el.child(stateIcon(status, t, z)).child(div().child(String(mine.length))));
     }
     // Keeps the keyboard cursor's row on screen, once per move of it.
@@ -693,7 +700,11 @@ export class Sidebar {
         this.rows = rows;
         const ag = agents();
         const ps = panes();
-        const remote = [...new Set(listed.map((r) => r.w.machine).filter((m) => m !== null))].toSorted((a, b) => a.localeCompare(b));
+        // Every connected machine gets a heading, even before it has a space.
+        const remote = [...new Set([
+                ...listed.map((r) => r.w.machine),
+                ...machines().map((m) => m.name),
+            ].filter((m) => m !== null))].toSorted((a, b) => a.localeCompare(b));
         const entries = [null, ...remote].flatMap((m) => [
             ...(remote.length > 0 ? [{ head: m }] : []),
             ...rows.filter((r) => r.w.machine === m).map((row) => ({ row })),
