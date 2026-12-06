@@ -77,7 +77,9 @@ export class Tabs {
             }
             cx.notify();
         })
-            .on_mouse_down('left', () => {
+            // The bar is a window_drag block: claim the press, or a drag moves the window.
+            .on_mouse_down('left', (_e, cx) => {
+            cx.stop_propagation();
             this.pressed = tab.id;
         })
             .on_mouse_move((_e, cx) => {

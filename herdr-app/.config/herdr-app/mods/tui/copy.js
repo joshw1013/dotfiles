@@ -36,6 +36,11 @@ const cellText = (c) => `L${String(c.row + 1)}:C${String(c.col + 1)}`;
 const READ_ROWS = 128;
 // Rows either side of the cursor a word or paragraph motion looks at.
 const MOTION_ROWS = 512;
+// Rows a word or paragraph motion reads first, on the side it moves to. Reading
+// all MOTION_ROWS on every key made a held w/W fall behind key repeat in a long
+// scrollback, so the view froze until the queued keys ran out.
+const NEAR_ROWS = 16;
+const BACKWARD = new Set(['b', 'B', '{']);
 // Rows `from` up to `to` of the terminal, history and screen, as text.
 const readRows = (term, from, to) => {
     const out = [];
@@ -383,11 +388,22 @@ export class CopyMode {
         this.dir = dir;
         return this.repeat(goTo(s, word), n, (at) => this.search(at, dir));
     }
+    // Only the rows on the motion's side of the cursor: a few, then more if it
+    // runs to the edge of those.
     textMotion(s, kind) {
+        const total = rowCount(this.term);
+        const back = BACKWARD.has(kind);
         const { row } = s.cursor;
-        const from = Math.max(0, row - MOTION_ROWS);
-        const to = Math.min(rowCount(this.term), row + MOTION_ROWS + 1);
-        return goTo(s, this.onText(s.cursor, from, to, (lines, at) => motion(lines, at, kind)));
+        for (const reach of [NEAR_ROWS, MOTION_ROWS]) {
+            const from = back ? Math.max(0, row - reach) : row;
+            const to = back ? row + 1 : Math.min(total, row + reach + 1);
+            const hit = this.onText(s.cursor, from, to, (lines, at) => motion(lines, at, kind));
+            const cut = back ? from > 0 && hit?.row === from : to < total && hit?.row === to - 1;
+            if (!cut || reach === MOTION_ROWS) {
+                return goTo(s, hit);
+            }
+        }
+        return s;
     }
     search(s, dir) {
         const { query } = this;

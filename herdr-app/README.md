@@ -7,9 +7,13 @@ mod and theme from [kryptamine/herdr-tui-mode](https://github.com/kryptamine/her
 - `ctrl-a` prefix (`ctrl-a ctrl-a` sends a real `ctrl-a`, start of line)
 - move the focused pane to tab N (`cmd-shift-N` on macOS, `alt-shift-N` on Linux);
   a tab past the end makes a new last tab (`actions.js`)
+- move the active tab left/right (`ctrl-cmd-[` / `ctrl-cmd-]` on macOS,
+  `ctrl-alt-[` / `ctrl-alt-]` on Linux), and drag a tab onto another to move it
+  (`tabs.js`: the tab stops the bar's window drag)
 - copy mode: vim counts (`5k`, `20G`), `f F t T ; ,`, `H M L`, `o`, `* #`, `%`,
   `Y` copies and stays, and copy mode comes back when you return to the terminal
-  (`copy.js`, `resume.js`)
+  (`copy.js`, `resume.js`); word and paragraph motions read only nearby rows,
+  so a held `w` keeps up in a long scrollback
 
 The mod is the upstream JavaScript build edited in place; re-copying upstream
 over it loses these changes.
